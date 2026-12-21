@@ -1,6 +1,6 @@
 {
   "name": "crm-backend-api",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "CRM tizimi uchun REST API: mijozlar, bitimlar, vazifalar, JWT autentifikatsiya va rollar",
   "main": "src/server.js",
   "type": "module",

@@ -1,0 +1,35 @@
+# Har bir push va PR'da testlar Node 22 va 24 versiyalarida ishga tushadi,
+# so'ng Docker obrazi yig'ilib, sog'lig'i tekshiriladi.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t crm-api .
+      - name: Konteynerni ishga tushirib, health endpoint'ni tekshirish
+        run: |
+          docker run -d -p 4000:4000 -e JWT_SECRET=ci-secret --name api crm-api
+          for i in $(seq 1 20); do curl -sf localhost:4000/api/health && exit 0; sleep 1; done
+          docker logs api; exit 1

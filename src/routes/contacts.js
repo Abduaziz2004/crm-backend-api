@@ -33,6 +33,21 @@ router.get('/', (req, res) => {
   res.json({ items, total, page: Number(page), pages: Math.ceil(total / Number(limit)) });
 });
 
+/**
+ * GET /api/contacts/export.csv — barcha mijozlarni Excel'da ochiladigan CSV faylga eksport.
+ * Diqqat: bu marshrut '/:id' dan OLDIN turishi shart, aks holda "export.csv" id deb o'qiladi.
+ */
+router.get('/export.csv', (_req, res) => {
+  const rows = db.prepare('SELECT id, full_name, phone, email, company, source, status, created_at FROM contacts ORDER BY id').all();
+  const head = ['ID', 'Ism', 'Telefon', 'Email', 'Kompaniya', 'Manba', 'Status', 'Yaratilgan'];
+  const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const csv = [head, ...rows.map(Object.values)].map((r) => r.map(cell).join(',')).join('\r\n');
+
+  res.set('Content-Type', 'text/csv; charset=utf-8');
+  res.set('Content-Disposition', 'attachment; filename="mijozlar.csv"');
+  res.send('\uFEFF' + csv); // BOM — Excel o'zbek harflarini to'g'ri ko'rsatishi uchun
+});
+
 // GET /api/contacts/:id — mijoz va uning barcha bitimlari
 router.get('/:id', (req, res) => {
   const contact = db.prepare('SELECT * FROM contacts WHERE id = ?').get(req.params.id);

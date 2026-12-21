@@ -1,0 +1,14 @@
+# Bitta buyruq bilan ishga tushirish:  docker compose up --build
+services:
+  api:
+    build: .
+    ports: ["4000:4000"]
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-docker-demo-secret-almashtiring}
+      DB_PATH: /app/data/crm.db
+    volumes:
+      - crm-data:/app/data   # baza konteyner qayta yaratilsa ham saqlanadi
+    restart: unless-stopped
+
+volumes:
+  crm-data:
